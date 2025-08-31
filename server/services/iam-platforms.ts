@@ -240,7 +240,8 @@ export class IamPlatformService {
         details: { 
           error: error.response?.data || error.message,
           status: error.response?.status,
-          url: error.config?.url
+          url: error.config?.url,
+          debugInfo: `Domain: ${domain}, ClientID: ${credentials.username?.substring(0,8)}...`
         }
       };
     }

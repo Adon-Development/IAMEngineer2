@@ -39,6 +39,13 @@ export function Sidebar({ currentMode }: SidebarProps) {
             key={item.label}
             variant={item.active ? "default" : "ghost"}
             className="w-full justify-start space-x-3"
+            onClick={() => {
+              if (item.label === "Settings") {
+                alert("Settings panel coming soon!");
+              } else if (item.label === "Execution Logs") {
+                alert("Execution logs panel coming soon!");
+              }
+            }}
             data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
           >
             <item.icon className="h-4 w-4" />

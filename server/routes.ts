@@ -109,7 +109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Platform not found" });
       }
 
-      console.log(`Testing connection for platform: ${platform.name}`);
+      console.log(`[DEBUG] Testing connection for platform: ${platform.name}`);
       console.log('Request credentials:', {
         tenantUrl,
         username: username?.substring(0, 8) + '...',
