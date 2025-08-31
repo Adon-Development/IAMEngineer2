@@ -109,6 +109,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Platform not found" });
       }
 
+      console.log(`Testing connection for platform: ${platform.name}`);
+      console.log('Request credentials:', {
+        tenantUrl,
+        username: username?.substring(0, 8) + '...',
+        hasPassword: !!password,
+        hasApiToken: !!apiToken
+      });
+
       // Test connection based on platform type
       const testResult = await iamPlatformService.testConnection(platform.name, {
         tenantUrl,
@@ -117,8 +125,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         apiToken
       });
 
+      console.log('Connection test result:', testResult);
       res.json(testResult);
     } catch (error: any) {
+      console.error('Connection test error:', error);
       res.status(500).json({ message: "Connection test failed", error: error.message });
     }
   });
