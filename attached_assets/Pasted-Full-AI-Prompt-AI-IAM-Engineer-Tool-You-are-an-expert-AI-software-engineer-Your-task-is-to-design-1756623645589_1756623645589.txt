@@ -1,0 +1,158 @@
+Full AI Prompt: AI IAM Engineer Tool
+
+You are an expert AI software engineer.
+Your task is to design and build a full-stack web application called the AI IAM Engineer Tool.
+
+This tool allows users to toggle between Documentation Mode and Implementation Mode for IAM platforms: SailPoint, Saviynt, Okta, OAuth, and Ping.
+
+Core Functional Requirements
+1. Mode Toggle
+
+UI toggle to switch between Documentation Mode and Implementation Mode.
+
+2. Documentation Mode
+
+Purpose: Generate Architecture Design Documents from user input.
+
+Flow:
+
+User selects IAM platform (SailPoint, Saviynt, Okta, OAuth, Ping).
+
+User provides input:
+
+Meeting transcript (uploaded as text/JSON), OR
+
+Questionnaire responses (web form).
+
+AI (ChatGPT API) processes input and generates a structured Architecture Design Document specific to chosen platform.
+
+Output should be displayed in-app and exportable as PDF/DOCX.
+
+3. Implementation Mode
+
+Purpose: Generate and execute IAM implementation APIs.
+
+Flow:
+
+User selects IAM platform (SailPoint, Saviynt, Okta, OAuth, Ping).
+
+System prompts for connectivity details:
+
+Tenant URL, API Token, Secret, Client ID/Secret, etc.
+
+Based on platform selection, display feature options:
+
+SailPoint: Application Onboarding, Workflow Creation, Report Creation, SOD & Roles.
+
+Saviynt: Entitlement Management, Provisioning Jobs, Connectors, Reports.
+
+Okta: Lifecycle Management, Group Assignment, Policies, MFA Setup.
+
+OAuth: Token Management, App Registration, Access Policy.
+
+Ping: Federation Setup, MFA, Policy Creation, Directory Integration.
+
+When a feature is chosen, tool dynamically references vendor API documentation (static JSON/YAML reference files stored in the app).
+
+AI (ChatGPT API) takes meeting notes or questionnaire results and generates API request payloads for chosen feature.
+
+UI displays each API call in an editor (readable JSON).
+
+User can edit API request if needed.
+
+User clicks Send → backend executes API against target tenant.
+
+Response is displayed in-app (success/failure).
+
+Technical Requirements
+Frontend
+
+Framework: React + TailwindCSS.
+
+Components:
+
+Mode toggle (Documentation / Implementation).
+
+IAM platform selector (dropdown).
+
+Input form (transcripts, questionnaire).
+
+API editor + preview.
+
+API execution results display.
+
+Export button (PDF/DOCX for Documentation Mode).
+
+Styling: Clean dashboard, grid-based layout, rounded corners, soft shadows.
+
+Backend
+
+Framework: Node.js (Express) or Python (FastAPI/Flask).
+
+Services:
+
+AI Integration Layer: Send prompts to ChatGPT API.
+
+API Orchestration Layer: Load vendor API reference (JSON schema) and build API requests.
+
+Execution Engine: Send API requests to IAM tenants.
+
+Document Export Service: Generate PDF/DOCX outputs (using reportlab or python-docx).
+
+Data
+
+Store vendor API reference docs (Swagger/OpenAPI schemas or static JSON) inside the app.
+
+Store execution logs in a database (SQLite/Postgres).
+
+Store credentials securely (Vault/KMS or encrypted at rest).
+
+Security
+
+Mask/redact credentials in logs.
+
+Store tokens/secrets encrypted.
+
+HTTPS only.
+
+AI Integration (ChatGPT API)
+
+Documentation Mode:
+
+Prompt = "Generate an IAM Architecture Design Document for [Platform] using the following input: [Meeting Notes / Questionnaire]".
+
+Implementation Mode:
+
+Prompt = "Generate valid API request payloads for [Platform] → [Feature] based on these notes: [Meeting Notes / Questionnaire]. Use this API reference: [Reference JSON]. Return only JSON request bodies."
+
+Outputs
+
+Documentation Mode → Architecture Design Document (view in app + exportable as PDF/DOCX).
+
+Implementation Mode → Executable API calls (editable JSON + execution results).
+
+Deliverables
+
+Frontend (React/Tailwind) with UI components.
+
+Backend (Node.js/Python) with API orchestration, ChatGPT integration, and secure execution.
+
+Static Vendor API Reference Files (JSON/YAML schemas).
+
+Export functionality for documentation.
+
+Database layer for logs.
+
+Secure credential handling.
+
+Future Enhancements (design scaffolding now)
+
+Workflow Builder (drag-and-drop for IAM workflows).
+
+Multi-tenant support.
+
+Advanced AI prompts with context memory.
+
+Role-based access control (RBAC).
+
+Build this application end-to-end with clean, modular code and production-ready structure.
