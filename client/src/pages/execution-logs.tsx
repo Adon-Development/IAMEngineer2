@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Terminal, RefreshCw, Download, Filter } from "lucide-react";
+import { Terminal, RefreshCw, Download, Filter, ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface LogEntry {
   timestamp: string;
@@ -16,6 +17,7 @@ export default function ExecutionLogs() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [filter, setFilter] = useState<'all' | 'error' | 'debug'>('all');
+  const [, setLocation] = useLocation();
 
   const fetchLogs = async () => {
     setIsLoading(true);
@@ -69,9 +71,20 @@ export default function ExecutionLogs() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Execution Logs</h1>
-          <p className="text-muted-foreground">View and monitor backend application logs for troubleshooting</p>
+        <div className="flex items-center space-x-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLocation('/')}
+            data-testid="button-back-dashboard"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Dashboard
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold">Execution Logs</h1>
+            <p className="text-muted-foreground">View and monitor backend application logs for troubleshooting</p>
+          </div>
         </div>
         
         <div className="flex items-center space-x-2">

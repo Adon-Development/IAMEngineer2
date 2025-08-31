@@ -40,7 +40,10 @@ const originalConsoleWarn = console.warn;
 
 console.log = (...args) => {
   const message = args.join(' ');
-  logToMemory('info', message);
+  // Only capture logs that are actual debug/info messages, not express route logs
+  if (!message.includes('[express]') && !message.includes('[vite]')) {
+    logToMemory('info', message);
+  }
   originalConsoleLog(...args);
 };
 
