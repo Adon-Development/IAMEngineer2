@@ -121,7 +121,12 @@ export class IamPlatformService {
           break;
         
         case "oauth":
-          testEndpoint = `${credentials.tenantUrl}/.well-known/openid_configuration`;
+          // For Auth0 Management API, test the /users endpoint with proper auth
+          testEndpoint = `${credentials.tenantUrl}/users?per_page=1`;
+          headers = {
+            'Authorization': `Bearer ${credentials.apiToken}`,
+            'Content-Type': 'application/json'
+          };
           break;
         
         case "ping":
