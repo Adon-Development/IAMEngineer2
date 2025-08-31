@@ -303,6 +303,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get application logs for troubleshooting
+  app.get("/api/logs", async (req, res) => {
+    try {
+      // Return collected logs from memory store
+      const logs = global.appLogs || [];
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch logs" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

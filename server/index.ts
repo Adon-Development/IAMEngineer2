@@ -2,6 +2,60 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
+// Global log storage for troubleshooting
+interface LogEntry {
+  timestamp: string;
+  level: 'info' | 'error' | 'debug' | 'warn';
+  message: string;
+  details?: any;
+}
+
+declare global {
+  var appLogs: LogEntry[];
+}
+
+global.appLogs = [];
+
+// Enhanced logging function
+function logToMemory(level: 'info' | 'error' | 'debug' | 'warn', message: string, details?: any) {
+  const logEntry: LogEntry = {
+    timestamp: new Date().toISOString(),
+    level,
+    message,
+    details
+  };
+  
+  global.appLogs.unshift(logEntry);
+  
+  // Keep only last 1000 log entries
+  if (global.appLogs.length > 1000) {
+    global.appLogs = global.appLogs.slice(0, 1000);
+  }
+}
+
+// Override console methods to capture logs
+const originalConsoleLog = console.log;
+const originalConsoleError = console.error;
+const originalConsoleWarn = console.warn;
+
+console.log = (...args) => {
+  const message = args.join(' ');
+  logToMemory('info', message);
+  originalConsoleLog(...args);
+};
+
+console.error = (...args) => {
+  const message = args.join(' ');
+  logToMemory('error', message);
+  originalConsoleError(...args);
+};
+
+console.warn = (...args) => {
+  const message = args.join(' ');
+  logToMemory('warn', message);
+  originalConsoleWarn(...args);
+};
+
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

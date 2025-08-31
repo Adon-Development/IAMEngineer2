@@ -2,6 +2,7 @@ import { Shield, Home, FileText, Code, History, Settings } from "lucide-react";
 import { useTheme } from "@/components/common/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useLocation } from "wouter";
 import type { Mode } from "@/pages/dashboard";
 
 interface SidebarProps {
@@ -10,12 +11,13 @@ interface SidebarProps {
 
 export function Sidebar({ currentMode }: SidebarProps) {
   const { theme, toggleTheme } = useTheme();
+  const [location, setLocation] = useLocation();
 
   const navItems = [
-    { icon: Home, label: "Dashboard", active: true },
-    { icon: FileText, label: "Documentation", active: currentMode === 'documentation' },
-    { icon: Code, label: "Implementation", active: currentMode === 'implementation' },
-    { icon: History, label: "Execution Logs" },
+    { icon: Home, label: "Dashboard", active: location === '/', path: '/' },
+    { icon: FileText, label: "Documentation", active: currentMode === 'documentation' && location === '/' },
+    { icon: Code, label: "Implementation", active: currentMode === 'implementation' && location === '/' },
+    { icon: History, label: "Execution Logs", active: location === '/logs', path: '/logs' },
     { icon: Settings, label: "Settings" },
   ];
 
@@ -42,8 +44,8 @@ export function Sidebar({ currentMode }: SidebarProps) {
             onClick={() => {
               if (item.label === "Settings") {
                 alert("Settings panel coming soon!");
-              } else if (item.label === "Execution Logs") {
-                alert("Execution logs panel coming soon!");
+              } else if (item.path) {
+                setLocation(item.path);
               }
             }}
             data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
