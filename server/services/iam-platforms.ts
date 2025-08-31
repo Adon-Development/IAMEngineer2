@@ -160,23 +160,43 @@ export class IamPlatformService {
 
   async testAuth0Connection(credentials: any): Promise<{ success: boolean; message: string; details?: any }> {
     try {
+      console.log('Testing Auth0 connection with:', {
+        tenantUrl: credentials.tenantUrl,
+        clientId: credentials.username?.substring(0, 8) + '...',
+        hasSecret: !!credentials.password
+      });
+
       // Extract domain from tenant URL
       const domain = credentials.tenantUrl.includes('/api/v2') 
         ? credentials.tenantUrl.replace('/api/v2', '')
         : credentials.tenantUrl;
       
+      console.log('Extracted domain:', domain);
+      
       // Step 1: Get access token using client credentials
-      const tokenResponse = await axios.post(`${domain}/oauth/token`, {
-        client_id: credentials.clientId || credentials.username,
-        client_secret: credentials.clientSecret || credentials.password,
+      const tokenPayload = {
+        client_id: credentials.username, // Using username field for client_id
+        client_secret: credentials.password, // Using password field for client_secret
         audience: `${domain}/api/v2/`,
         grant_type: 'client_credentials'
-      }, {
-        headers: { 'Content-Type': 'application/json' },
-        timeout: 10000
+      };
+
+      console.log('Token request payload:', {
+        ...tokenPayload,
+        client_secret: '***hidden***'
       });
 
+      const tokenResponse = await axios.post(`${domain}/oauth/token`, tokenPayload, {
+        headers: { 'Content-Type': 'application/json' },
+        timeout: 15000
+      });
+
+      console.log('Token response status:', tokenResponse.status);
       const accessToken = tokenResponse.data.access_token;
+
+      if (!accessToken) {
+        throw new Error('No access token received from Auth0');
+      }
 
       // Step 2: Test the Management API with the access token
       const testResponse = await axios.get(`${domain}/api/v2/users?per_page=1`, {
@@ -184,25 +204,43 @@ export class IamPlatformService {
           'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
         },
-        timeout: 10000
+        timeout: 15000
       });
+
+      console.log('Management API test response status:', testResponse.status);
 
       return {
         success: true,
         message: "Auth0 connection successful! Management API access verified.",
         details: {
           status: testResponse.status,
-          userCount: testResponse.data.length,
-          tokenType: tokenResponse.data.token_type
+          userCount: testResponse.data.length || 0,
+          tokenType: tokenResponse.data.token_type,
+          domain: domain
         }
       };
     } catch (error: any) {
+      console.error('Auth0 connection error:', {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+        config: {
+          url: error.config?.url,
+          method: error.config?.method
+        }
+      });
+
+      const errorMsg = error.response?.data?.error_description || 
+                      error.response?.data?.error || 
+                      error.message;
+
       return {
         success: false,
-        message: `Auth0 connection failed: ${error.response?.data?.error_description || error.message}`,
+        message: `Auth0 connection failed: ${errorMsg}`,
         details: { 
           error: error.response?.data || error.message,
-          status: error.response?.status
+          status: error.response?.status,
+          url: error.config?.url
         }
       };
     }
