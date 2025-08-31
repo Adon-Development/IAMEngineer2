@@ -121,13 +121,8 @@ export class IamPlatformService {
           break;
         
         case "oauth":
-          // For Auth0 Management API, test the /users endpoint with proper auth
-          testEndpoint = `${credentials.tenantUrl}/users?per_page=1`;
-          headers = {
-            'Authorization': `Bearer ${credentials.apiToken}`,
-            'Content-Type': 'application/json'
-          };
-          break;
+          // For Auth0, first get access token using client credentials flow
+          return await this.testAuth0Connection(credentials);
         
         case "ping":
           testEndpoint = `${credentials.tenantUrl}/pf-admin-api/v1/version`;
@@ -159,6 +154,56 @@ export class IamPlatformService {
         success: false,
         message: `Connection failed: ${(error as any).message}`,
         details: { error: (error as any).message }
+      };
+    }
+  }
+
+  async testAuth0Connection(credentials: any): Promise<{ success: boolean; message: string; details?: any }> {
+    try {
+      // Extract domain from tenant URL
+      const domain = credentials.tenantUrl.includes('/api/v2') 
+        ? credentials.tenantUrl.replace('/api/v2', '')
+        : credentials.tenantUrl;
+      
+      // Step 1: Get access token using client credentials
+      const tokenResponse = await axios.post(`${domain}/oauth/token`, {
+        client_id: credentials.clientId || credentials.username,
+        client_secret: credentials.clientSecret || credentials.password,
+        audience: `${domain}/api/v2/`,
+        grant_type: 'client_credentials'
+      }, {
+        headers: { 'Content-Type': 'application/json' },
+        timeout: 10000
+      });
+
+      const accessToken = tokenResponse.data.access_token;
+
+      // Step 2: Test the Management API with the access token
+      const testResponse = await axios.get(`${domain}/api/v2/users?per_page=1`, {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 10000
+      });
+
+      return {
+        success: true,
+        message: "Auth0 connection successful! Management API access verified.",
+        details: {
+          status: testResponse.status,
+          userCount: testResponse.data.length,
+          tokenType: tokenResponse.data.token_type
+        }
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: `Auth0 connection failed: ${error.response?.data?.error_description || error.message}`,
+        details: { 
+          error: error.response?.data || error.message,
+          status: error.response?.status
+        }
       };
     }
   }
